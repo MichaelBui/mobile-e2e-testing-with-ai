@@ -1,0 +1,18 @@
+appId: com.example.todoApp
+---
+- launchApp
+- assertVisible: "Todo"
+- assertVisible: "0 items left"
+
+- takeScreenshot: ai_empty_state
+
+- runScript:
+    file: ../scripts/ai_evaluate.js
+    env:
+      SCREENSHOT_NAME: "ai_empty_state"
+      AI_ASSERTION: "An empty todo list app is shown. The title says 'Todo'. There is an add button (+ icon). Filter buttons show 'All', 'Active', and 'Completed'. A message indicates no todos exist. The counter shows '0 items left'."
+      EVAL_SERVER: "${EVAL_SERVER}"
+      LLM_BASE_URL: "${LLM_BASE_URL}"
+      LLM_MODEL: "${LLM_MODEL}"
+
+- assertTrue: ${output.ai_result == 'PASS'}

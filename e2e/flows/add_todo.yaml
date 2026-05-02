@@ -1,0 +1,23 @@
+appId: com.example.todoApp
+---
+- launchApp
+
+- assertVisible: "Todo"
+- assertVisible: "0 items left"
+
+- tapOn: "Add"
+
+- assertVisible: "Add Todo"
+- inputText: "Buy groceries"
+- tapOn: "Save"
+
+- assertVisible: "Buy groceries"
+- assertVisible: "1 items left"
+
+- tapOn: "Add"
+- assertVisible: "Add Todo"
+- inputText: "Read a book"
+- tapOn: "Save"
+
+- assertVisible: "Read a book"
+- assertVisible: "2 items left"

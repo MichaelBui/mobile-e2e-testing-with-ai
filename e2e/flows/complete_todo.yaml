@@ -1,0 +1,20 @@
+appId: com.example.todoApp
+---
+- launchApp
+
+- tapOn: "Add"
+- inputText: "Task to complete"
+- tapOn: "Save"
+
+- assertVisible: "Task to complete"
+- assertVisible: "1 items left"
+
+- tapOn: "Task to complete not completed"
+
+- assertVisible: "0 items left"
+
+- tapOn: "Done"
+- assertVisible: "Task to complete"
+
+- tapOn: "Active"
+- assertNotVisible: "Task to complete"

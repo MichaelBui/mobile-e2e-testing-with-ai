@@ -1,0 +1,22 @@
+appId: com.example.todoApp
+---
+- launchApp
+
+- tapOn: "Add"
+- inputText: "AI-verified task"
+- tapOn: "Save"
+
+- assertVisible: "AI-verified task"
+
+- takeScreenshot: ai_todo_list
+
+- runScript:
+    file: ../scripts/ai_evaluate.js
+    env:
+      SCREENSHOT_NAME: "ai_todo_list"
+      AI_ASSERTION: "A todo list is visible with at least one item showing 'AI-verified task'"
+      EVAL_SERVER: "${EVAL_SERVER}"
+      LLM_BASE_URL: "${LLM_BASE_URL}"
+      LLM_MODEL: "${LLM_MODEL}"
+
+- assertTrue: ${output.ai_result == 'PASS'}

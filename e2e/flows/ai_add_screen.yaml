@@ -1,0 +1,20 @@
+appId: com.example.todoApp
+---
+- launchApp
+- assertVisible: "Todo"
+
+- tapOn: "Add"
+- assertVisible: "Add Todo"
+
+- takeScreenshot: ai_add_screen
+
+- runScript:
+    file: ../scripts/ai_evaluate.js
+    env:
+      SCREENSHOT_NAME: "ai_add_screen"
+      AI_ASSERTION: "An 'Add Todo' screen is shown with a text input field labeled 'Todo title' with placeholder text 'What needs to be done?', a back navigation arrow, and a 'Save' button."
+      EVAL_SERVER: "${EVAL_SERVER}"
+      LLM_BASE_URL: "${LLM_BASE_URL}"
+      LLM_MODEL: "${LLM_MODEL}"
+
+- assertTrue: ${output.ai_result == 'PASS'}

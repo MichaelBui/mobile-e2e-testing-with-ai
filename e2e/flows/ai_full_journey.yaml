@@ -1,0 +1,163 @@
+appId: com.example.todoApp
+---
+
+# Step 1: App launches to empty state
+- launchApp
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: "Todo"
+    timeout: 10000
+- takeScreenshot: step01_empty_state
+- runScript:
+    file: ../scripts/ai_evaluate.js
+    env:
+      SCREENSHOT_NAME: "step01_empty_state"
+      AI_ASSERTION: "A mobile todo app showing its initial empty state. The screen should have: a top app bar with title 'Todo' and a plus (+) icon button for adding items. Below the app bar, three horizontal filter buttons labeled 'All', 'Active', 'Done' where 'All' appears selected. A counter showing '0 items left'. The main content area is empty with a helpful message about adding todos. The overall layout should look clean, well-spaced, and properly aligned with no overlapping or cut-off elements."
+      EVAL_SERVER: "${EVAL_SERVER}"
+      LLM_BASE_URL: "${LLM_BASE_URL}"
+      LLM_MODEL: "${LLM_MODEL}"
+- assertTrue: ${output.ai_result == 'PASS'}
+
+# Step 2: Navigate to Add Todo screen
+- tapOn: "Add"
+- waitForAnimationToEnd
+- takeScreenshot: step02_add_screen
+- runScript:
+    file: ../scripts/ai_evaluate.js
+    env:
+      SCREENSHOT_NAME: "step02_add_screen"
+      AI_ASSERTION: "A form screen for adding a new todo item. The screen should have: a top app bar showing 'Add Todo' with a back navigation arrow on the left. A text input field with a label like 'Todo title' and placeholder text. A prominent Save button (possibly with a checkmark icon). The layout should be vertically centered or top-aligned, with proper padding and spacing. The keyboard may be visible. This is clearly a different screen from the list view."
+      EVAL_SERVER: "${EVAL_SERVER}"
+      LLM_BASE_URL: "${LLM_BASE_URL}"
+      LLM_MODEL: "${LLM_MODEL}"
+- assertTrue: ${output.ai_result == 'PASS'}
+
+# Step 3: Type text into the input field
+- inputText: "Buy groceries"
+- takeScreenshot: step03_typing
+- runScript:
+    file: ../scripts/ai_evaluate.js
+    env:
+      SCREENSHOT_NAME: "step03_typing"
+      AI_ASSERTION: "The Add Todo form screen with the text 'Buy groceries' visibly typed into the input field. The typed text should be clearly readable and properly rendered inside the text field. The Save button should still be visible and accessible. The input field should show the text without truncation or overflow. The screen layout remains intact with proper spacing."
+      EVAL_SERVER: "${EVAL_SERVER}"
+      LLM_BASE_URL: "${LLM_BASE_URL}"
+      LLM_MODEL: "${LLM_MODEL}"
+- assertTrue: ${output.ai_result == 'PASS'}
+
+# Step 4: Save and verify the todo appears in list
+- tapOn: "Save"
+- waitForAnimationToEnd
+- takeScreenshot: step04_first_todo
+- runScript:
+    file: ../scripts/ai_evaluate.js
+    env:
+      SCREENSHOT_NAME: "step04_first_todo"
+      AI_ASSERTION: "The main todo list screen showing exactly one todo item. The item 'Buy groceries' should appear with an unchecked/empty checkbox on the left and the text in normal readable style (not crossed out, not greyed). The top bar shows 'Todo' with the + button. The filter row shows 'All', 'Active', 'Done' with 'All' selected. The counter reads '1 items left'. The list item should have proper vertical spacing and alignment with no visual glitches."
+      EVAL_SERVER: "${EVAL_SERVER}"
+      LLM_BASE_URL: "${LLM_BASE_URL}"
+      LLM_MODEL: "${LLM_MODEL}"
+- assertTrue: ${output.ai_result == 'PASS'}
+
+# Step 5: Add second todo
+- tapOn: "Add"
+- waitForAnimationToEnd
+- inputText: "Read a book"
+- tapOn: "Save"
+- waitForAnimationToEnd
+- takeScreenshot: step05_two_todos
+- runScript:
+    file: ../scripts/ai_evaluate.js
+    env:
+      SCREENSHOT_NAME: "step05_two_todos"
+      AI_ASSERTION: "The todo list screen now showing exactly two items in a vertical list. First item 'Buy groceries' with unchecked checkbox and normal text. Second item 'Read a book' with unchecked checkbox and normal text. Counter shows '2 items left'. Both items should be evenly spaced with consistent checkbox alignment. The filter row and app bar remain properly displayed at the top. No overlapping items or layout issues."
+      EVAL_SERVER: "${EVAL_SERVER}"
+      LLM_BASE_URL: "${LLM_BASE_URL}"
+      LLM_MODEL: "${LLM_MODEL}"
+- assertTrue: ${output.ai_result == 'PASS'}
+
+# Step 6: Complete first todo - visual state change
+- tapOn: "Buy groceries not completed"
+- waitForAnimationToEnd
+- takeScreenshot: step06_one_completed
+- runScript:
+    file: ../scripts/ai_evaluate.js
+    env:
+      SCREENSHOT_NAME: "step06_one_completed"
+      AI_ASSERTION: "The todo list showing two items with visually distinct states. 'Buy groceries' should appear COMPLETED: its checkbox is checked/filled (different from empty), and the text should have a strikethrough line and appear greyed out or faded compared to active items. 'Read a book' remains ACTIVE: its checkbox is empty/unchecked, text is normal dark color without strikethrough. Counter shows '1 items left'. The visual distinction between completed and active items should be immediately obvious to a user."
+      EVAL_SERVER: "${EVAL_SERVER}"
+      LLM_BASE_URL: "${LLM_BASE_URL}"
+      LLM_MODEL: "${LLM_MODEL}"
+- assertTrue: ${output.ai_result == 'PASS'}
+
+# Step 7: Filter to Active only
+- tapOn: "Active"
+- waitForAnimationToEnd
+- takeScreenshot: step07_active_filter
+- runScript:
+    file: ../scripts/ai_evaluate.js
+    env:
+      SCREENSHOT_NAME: "step07_active_filter"
+      AI_ASSERTION: "The todo list with the 'Active' filter selected. The 'Active' button in the filter row should appear visually different (highlighted, different background, or checked) compared to 'All' and 'Done'. The list should show ONLY 'Read a book' with an unchecked checkbox. 'Buy groceries' must NOT be visible anywhere on screen because it is completed and filtered out. Counter shows '1 items left'. The empty space below the single item should look natural, not broken."
+      EVAL_SERVER: "${EVAL_SERVER}"
+      LLM_BASE_URL: "${LLM_BASE_URL}"
+      LLM_MODEL: "${LLM_MODEL}"
+- assertTrue: ${output.ai_result == 'PASS'}
+
+# Step 8: Filter to Done only
+- tapOn: "Done"
+- waitForAnimationToEnd
+- takeScreenshot: step08_done_filter
+- runScript:
+    file: ../scripts/ai_evaluate.js
+    env:
+      SCREENSHOT_NAME: "step08_done_filter"
+      AI_ASSERTION: "The todo list with the 'Done' filter selected. The 'Done' button should appear visually selected/highlighted with a different background or checkmark. The list shows ONLY 'Buy groceries' with a checked/filled checkbox and strikethrough greyed text. 'Read a book' must NOT be visible anywhere on screen. Counter shows '1 items left'. All three filter buttons ('All', 'Active', 'Done') should fit properly in their row without any text wrapping or truncation."
+      EVAL_SERVER: "${EVAL_SERVER}"
+      LLM_BASE_URL: "${LLM_BASE_URL}"
+      LLM_MODEL: "${LLM_MODEL}"
+- assertTrue: ${output.ai_result == 'PASS'}
+
+# Step 9: Back to All view
+- tapOn: "All"
+- waitForAnimationToEnd
+- takeScreenshot: step09_all_filter
+- runScript:
+    file: ../scripts/ai_evaluate.js
+    env:
+      SCREENSHOT_NAME: "step09_all_filter"
+      AI_ASSERTION: "The todo list with the 'All' filter re-selected and highlighted. Both items are visible again: 'Buy groceries' (completed state with checked checkbox and strikethrough) and 'Read a book' (active state with unchecked checkbox and normal text). Counter shows '1 items left'. Both items maintain their visual distinction clearly. The screen layout is consistent with proper spacing and alignment."
+      EVAL_SERVER: "${EVAL_SERVER}"
+      LLM_BASE_URL: "${LLM_BASE_URL}"
+      LLM_MODEL: "${LLM_MODEL}"
+- assertTrue: ${output.ai_result == 'PASS'}
+
+# Step 10: Edit a todo - navigate to edit screen
+- tapOn: "Read a book"
+- waitForAnimationToEnd
+- takeScreenshot: step10_edit_screen
+- runScript:
+    file: ../scripts/ai_evaluate.js
+    env:
+      SCREENSHOT_NAME: "step10_edit_screen"
+      AI_ASSERTION: "An edit screen for modifying an existing todo. The top app bar should show 'Edit Todo' with a back arrow. The text input field should contain the pre-filled text 'Read a book' which is the current todo value. A Save button is visible. This screen should look structurally similar to the Add Todo screen but with a different title and pre-filled content. The layout should be clean with proper spacing."
+      EVAL_SERVER: "${EVAL_SERVER}"
+      LLM_BASE_URL: "${LLM_BASE_URL}"
+      LLM_MODEL: "${LLM_MODEL}"
+- assertTrue: ${output.ai_result == 'PASS'}
+
+# Step 11: Edit the todo text and save
+- eraseText: 20
+- inputText: "Read two books"
+- tapOn: "Save"
+- waitForAnimationToEnd
+- takeScreenshot: step11_edited_todo
+- runScript:
+    file: ../scripts/ai_evaluate.js
+    env:
+      SCREENSHOT_NAME: "step11_edited_todo"
+      AI_ASSERTION: "The todo list screen showing two items after an edit. First item 'Buy groceries' with checked checkbox and strikethrough (completed state preserved). Second item 'Read two books' (the edited text) with unchecked checkbox and normal text. Counter shows '1 items left'. The 'All' filter is selected. Both items are properly rendered with consistent spacing and alignment. The edited item's new text displays correctly without truncation."
+      EVAL_SERVER: "${EVAL_SERVER}"
+      LLM_BASE_URL: "${LLM_BASE_URL}"
+      LLM_MODEL: "${LLM_MODEL}"
+- assertTrue: ${output.ai_result == 'PASS'}

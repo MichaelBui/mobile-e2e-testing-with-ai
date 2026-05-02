@@ -1,0 +1,43 @@
+appId: com.example.todoApp
+---
+- launchApp
+- assertVisible: "Todo"
+
+- tapOn: "Add"
+- inputText: "Buy milk"
+- tapOn: "Save"
+
+- tapOn: "Add"
+- inputText: "Clean house"
+- tapOn: "Save"
+
+- assertVisible: "2 items left"
+
+- takeScreenshot: ai_two_active_todos
+
+- runScript:
+    file: ../scripts/ai_evaluate.js
+    env:
+      SCREENSHOT_NAME: "ai_two_active_todos"
+      AI_ASSERTION: "A todo list showing exactly two unchecked/uncompleted items: 'Buy milk' and 'Clean house'. Both items have empty checkboxes. The counter shows '2 items left'."
+      EVAL_SERVER: "${EVAL_SERVER}"
+      LLM_BASE_URL: "${LLM_BASE_URL}"
+      LLM_MODEL: "${LLM_MODEL}"
+
+- assertTrue: ${output.ai_result == 'PASS'}
+
+- tapOn: "Buy milk not completed"
+- assertVisible: "1 items left"
+
+- takeScreenshot: ai_one_completed
+
+- runScript:
+    file: ../scripts/ai_evaluate.js
+    env:
+      SCREENSHOT_NAME: "ai_one_completed"
+      AI_ASSERTION: "A todo list with two items. 'Buy milk' is completed (checked checkbox, strikethrough text). 'Clean house' is not completed (unchecked). The counter shows '1 items left'."
+      EVAL_SERVER: "${EVAL_SERVER}"
+      LLM_BASE_URL: "${LLM_BASE_URL}"
+      LLM_MODEL: "${LLM_MODEL}"
+
+- assertTrue: ${output.ai_result == 'PASS'}

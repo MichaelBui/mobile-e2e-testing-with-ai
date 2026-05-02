@@ -1,0 +1,45 @@
+appId: com.example.todoApp
+---
+- launchApp
+- assertVisible: "Todo"
+
+- tapOn: "Add"
+- inputText: "Active item"
+- tapOn: "Save"
+
+- tapOn: "Add"
+- inputText: "Completed item"
+- tapOn: "Save"
+
+- tapOn: "Completed item not completed"
+- assertVisible: "1 items left"
+
+- tapOn: "Active"
+
+- takeScreenshot: ai_active_filter
+
+- runScript:
+    file: ../scripts/ai_evaluate.js
+    env:
+      SCREENSHOT_NAME: "ai_active_filter"
+      AI_ASSERTION: "The 'Active' filter is selected (highlighted). Only 'Active item' is visible in the list. 'Completed item' should NOT be visible. The item shown has an unchecked checkbox."
+      EVAL_SERVER: "${EVAL_SERVER}"
+      LLM_BASE_URL: "${LLM_BASE_URL}"
+      LLM_MODEL: "${LLM_MODEL}"
+
+- assertTrue: ${output.ai_result == 'PASS'}
+
+- tapOn: "Completed"
+
+- takeScreenshot: ai_completed_filter
+
+- runScript:
+    file: ../scripts/ai_evaluate.js
+    env:
+      SCREENSHOT_NAME: "ai_completed_filter"
+      AI_ASSERTION: "The 'Completed' filter is selected (highlighted). Only 'Completed item' is visible in the list with a checked checkbox and strikethrough text. 'Active item' should NOT be visible."
+      EVAL_SERVER: "${EVAL_SERVER}"
+      LLM_BASE_URL: "${LLM_BASE_URL}"
+      LLM_MODEL: "${LLM_MODEL}"
+
+- assertTrue: ${output.ai_result == 'PASS'}
